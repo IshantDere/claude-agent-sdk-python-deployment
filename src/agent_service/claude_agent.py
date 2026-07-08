@@ -103,7 +103,14 @@ def _collect_tool_events(value: Any, events: list[dict[str, Any]]) -> None:
         return
 
     block_type = value.get("type")
-    if block_type in {"tool_use", "server_tool_use"}:
+    is_tool_use = block_type in {"tool_use", "server_tool_use"} or (
+        "name" in value and "input" in value and "id" in value
+    )
+    is_tool_result = block_type in {"tool_result", "server_tool_result"} or (
+        "tool_use_id" in value and "content" in value
+    )
+
+    if is_tool_use:
         event = {
             "event": "tool_use",
             "id": value.get("id"),
@@ -112,7 +119,7 @@ def _collect_tool_events(value: Any, events: list[dict[str, Any]]) -> None:
         }
         events.append(event)
         logger.info("Agent tool_use name=%s id=%s input=%s", event["name"], event["id"], event["input"])
-    elif block_type in {"tool_result", "server_tool_result"}:
+    elif is_tool_result:
         event = {
             "event": "tool_result",
             "tool_use_id": value.get("tool_use_id"),

@@ -4,17 +4,17 @@ services:
       context: .
       dockerfile: Dockerfile
     environment:
-      AGENT_PERMISSION_MODE: ${AGENT_PERMISSION_MODE:-acceptEdits}
-      AGENT_MAX_TURNS: ${AGENT_MAX_TURNS:-10}
-      AGENT_TOOLS: ${AGENT_TOOLS:-Read,Write,Edit,Bash,Glob,Grep,WebSearch,WebFetch}
-      AGENT_ALLOWED_TOOLS: ${AGENT_ALLOWED_TOOLS:-Read,Write,Edit,Bash,Glob,Grep,WebSearch,WebFetch}
-      AGENT_WORKDIR: ${AGENT_WORKDIR:-/workspace}
-      DATABASE_URL: ${DATABASE_URL:-postgresql://agent:agent_password@postgres:5432/agentdb}
-      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:-http://litellm:4000}
-      ANTHROPIC_API_KEY: ${LITELLM_VIRTUAL_KEY:-sk-litellm-virtual-key}
-      ANTHROPIC_AUTH_TOKEN: ${LITELLM_VIRTUAL_KEY:-sk-litellm-virtual-key}
-      LITELLM_MODEL: ${LITELLM_MODEL:-anthropic/claude-sonnet-4-20250514}
-      LITELLM_VIRTUAL_KEY: ${LITELLM_VIRTUAL_KEY:-sk-litellm-virtual-key}
+      AGENT_PERMISSION_MODE: ${AGENT_PERMISSION_MODE:?set AGENT_PERMISSION_MODE}
+      AGENT_MAX_TURNS: ${AGENT_MAX_TURNS:?set AGENT_MAX_TURNS}
+      AGENT_TOOLS: ${AGENT_TOOLS:?set AGENT_TOOLS}
+      AGENT_ALLOWED_TOOLS: ${AGENT_ALLOWED_TOOLS:?set AGENT_ALLOWED_TOOLS}
+      AGENT_WORKDIR: ${AGENT_WORKDIR:?set AGENT_WORKDIR}
+      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL}
+      ANTHROPIC_BASE_URL: ${ANTHROPIC_BASE_URL:?set ANTHROPIC_BASE_URL}
+      ANTHROPIC_API_KEY: ${LITELLM_VIRTUAL_KEY:?set LITELLM_VIRTUAL_KEY}
+      ANTHROPIC_AUTH_TOKEN: ${LITELLM_VIRTUAL_KEY:?set LITELLM_VIRTUAL_KEY}
+      LITELLM_MODEL: ${LITELLM_MODEL:?set LITELLM_MODEL}
+      LITELLM_VIRTUAL_KEY: ${LITELLM_VIRTUAL_KEY:?set LITELLM_VIRTUAL_KEY}
     ports:
       - "${AGENT_PORT:-3000}:3000"
     volumes:
@@ -31,13 +31,13 @@ services:
       context: ./litellm
       dockerfile: Dockerfile
     environment:
-      DATABASE_URL: ${LITELLM_DATABASE_URL:-postgresql://agent:agent_password@postgres:5432/agentdb?schema=litellm}
-      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:-sk-litellm-master-key}
-      UI_USERNAME: ${LITELLM_UI_USERNAME:-admin}
-      UI_PASSWORD: ${LITELLM_UI_PASSWORD:-change-me}
-      STORE_MODEL_IN_DB: ${STORE_MODEL_IN_DB:-True}
+      DATABASE_URL: ${LITELLM_DATABASE_URL:?set LITELLM_DATABASE_URL}
+      LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY:?set LITELLM_MASTER_KEY}
+      UI_USERNAME: ${LITELLM_UI_USERNAME:?set LITELLM_UI_USERNAME}
+      UI_PASSWORD: ${LITELLM_UI_PASSWORD:?set LITELLM_UI_PASSWORD}
+      STORE_MODEL_IN_DB: ${STORE_MODEL_IN_DB:?set STORE_MODEL_IN_DB}
       LITELLM_STORE_PROMPTS_IN_LOGS: ${LITELLM_STORE_PROMPTS_IN_LOGS:-True}
-      LITELLM_MODEL: ${LITELLM_MODEL:-anthropic/claude-sonnet-4-20250514}
+      LITELLM_MODEL: ${LITELLM_MODEL:?set LITELLM_MODEL}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
@@ -52,14 +52,13 @@ services:
   postgres:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-agentdb}
-      POSTGRES_USER: ${POSTGRES_USER:-agent}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-agent_password}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
-      - ./postgres/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-agent} -d ${POSTGRES_DB:-agentdb}"]
       interval: 5s

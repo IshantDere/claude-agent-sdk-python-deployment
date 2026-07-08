@@ -6,7 +6,7 @@ This project runs a Python Claude Agent SDK service behind LiteLLM and stores ag
 
 - `agent`: FastAPI wrapper around `claude-agent-sdk`
 - `litellm`: Anthropic-compatible LiteLLM proxy
-- `postgres`: shared Postgres database, with LiteLLM isolated in the `litellm` schema
+- `postgres`: shared Postgres database for agent run data and LiteLLM metadata
 
 ## Start
 
@@ -32,17 +32,7 @@ LiteLLM will be available at `http://localhost:4000`.
 
 ## Create A LiteLLM Virtual Key
 
-LiteLLM needs Postgres plus a master key to generate virtual keys. After the proxy is up, generate a key:
-
-```bash
-LITELLM_MASTER_KEY=sk-litellm-master-key ./scripts/create-litellm-virtual-key.sh
-```
-
-Copy the returned `key` value into `.env` as `LITELLM_VIRTUAL_KEY`, then restart the agent:
-
-```bash
-docker compose up -d agent
-```
+LiteLLM needs Postgres plus a master key to generate virtual keys. After the proxy is up, create a key from the LiteLLM UI or by calling LiteLLM's `/key/generate` endpoint with `LITELLM_MASTER_KEY`. Put the returned key in `.env` as `LITELLM_VIRTUAL_KEY`, then restart the agent.
 
 ## Run An Agent Task
 
