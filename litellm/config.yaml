@@ -2,6 +2,17 @@ model_list:
   - model_name: os.environ/LITELLM_MODEL
     litellm_params:
       model: os.environ/LITELLM_MODEL
+      # Custom/new provider model IDs may not exist in LiteLLM's capability
+      # registry yet. Keep the Claude Agent SDK tool schema instead of letting
+      # the global drop_params setting silently remove it.
+      allowed_openai_params:
+        - tools
+        - tool_choice
+        - parallel_tool_calls
+    model_info:
+      supports_function_calling: true
+      supports_tool_choice: true
+      supports_parallel_function_calling: true
   - model_name: "*"
     litellm_params:
       model: "*"

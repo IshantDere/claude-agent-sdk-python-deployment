@@ -1,0 +1,55 @@
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+
+agent_service_name   = "claude-agent"
+litellm_service_name = "litellm"
+cloud_run_deletion_protection = false
+
+# Build and push these images before terraform apply.
+agent_image   = "us-central1-docker.pkg.dev/your-gcp-project-id/claude-agent-images/agent:latest"
+litellm_image = "us-central1-docker.pkg.dev/your-gcp-project-id/claude-agent-images/litellm:latest"
+
+# Leave these empty to use the minimal Cloud SQL instance created by Terraform.
+# Set create_cloud_sql = false and provide URLs here if you prefer an external database.
+database_url         = ""
+litellm_database_url = ""
+create_cloud_sql     = true
+
+# Minimal Cloud SQL settings for development.
+cloud_sql_instance_name       = "claude-agent-postgres"
+cloud_sql_database_name       = "agentdb"
+cloud_sql_database_user       = "agent"
+cloud_sql_tier                = "db-f1-micro"
+cloud_sql_disk_size_gb        = 10
+cloud_sql_deletion_protection = false
+
+litellm_model       = "anthropic/claude-sonnet-4-20250514"
+litellm_master_key  = "replace-with-strong-litellm-master-key"
+litellm_virtual_key = "replace-with-litellm-virtual-key"
+litellm_ui_username = "admin"
+litellm_ui_password = "replace-with-strong-ui-password"
+
+# Set only the provider key required by litellm_model.
+anthropic_api_key  = ""
+openai_api_key     = ""
+gemini_api_key     = ""
+openrouter_api_key = ""
+fireworks_api_key  = ""
+
+# Agent can be private. LiteLLM must be reachable by the agent unless you add service-to-service auth.
+allow_unauthenticated_agent   = true
+allow_unauthenticated_litellm = true
+
+# Low-resource Cloud Run settings. min_instances = 0 enables scale-to-zero.
+agent_cpu           = "500m"
+agent_memory        = "512Mi"
+agent_min_instances = 0
+agent_max_instances = 1
+
+litellm_cpu           = "1"
+litellm_memory        = "2Gi"
+litellm_min_instances = 0
+litellm_max_instances = 1
+
+# Keep false unless you intentionally want prompt/response bodies in LiteLLM logs.
+litellm_store_prompts_in_logs = false

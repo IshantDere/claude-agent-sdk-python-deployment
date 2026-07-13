@@ -3,3 +3,8 @@ __pycache__/
 .env
 .venv/
 postgres-data/
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform/terraform.tfvars
+terraform/*.auto.tfvars

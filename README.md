@@ -30,6 +30,24 @@ docker compose up --build
 The agent API will be available at `http://localhost:3000`.
 LiteLLM will be available at `http://localhost:4000`.
 
+## Build And Push Images To Artifact Registry
+
+The helper script builds both Docker images locally and pushes them to Google
+Artifact Registry. It creates the Docker repository when it does not exist.
+
+```bash
+PROJECT_ID=your-gcp-project-id \
+REGION=us-central1 \
+REPOSITORY=claude-agent-images \
+TAG=v1 \
+./scripts/build-push-images.sh
+```
+
+`PROJECT_ID` defaults to the active `gcloud` project. `REGION`, `REPOSITORY`,
+and `TAG` default to `us-central1`, `claude-agent-images`, and a UTC timestamp.
+Use the two image URLs printed by the script as the Terraform `agent_image` and
+`litellm_image` values.
+
 ## Create A LiteLLM Virtual Key
 
 LiteLLM needs Postgres plus a master key to generate virtual keys. After the proxy is up, create a key from the LiteLLM UI or by calling LiteLLM's `/key/generate` endpoint with `LITELLM_MASTER_KEY`. Put the returned key in `.env` as `LITELLM_VIRTUAL_KEY`, then restart the agent.

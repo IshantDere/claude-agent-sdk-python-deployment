@@ -9,6 +9,13 @@ from .settings import Settings
 
 logger = logging.getLogger(__name__)
 
+DEFAULT_SYSTEM_PROMPT = """You are an execution agent with access to the tools provided in this request.
+When the user asks you to read, create, modify, search for, or verify a file, you must use the appropriate filesystem tool.
+When the user asks you to run or verify a command, you must use the Bash tool.
+Do not merely describe an action, fabricate a tool result, or claim that work succeeded without a successful tool result.
+After changing a file, verify the result with Read or another appropriate tool before reporting completion.
+"""
+
 
 def message_to_dict(message: Any) -> dict[str, Any]:
     data: dict[str, Any] = {"type": type(message).__name__}
@@ -66,6 +73,7 @@ async def run_agent(
         "permission_mode": permission_mode or settings.agent_permission_mode,
         "tools": tools or settings.default_tools,
         "allowed_tools": allowed_tools or settings.default_allowed_tools,
+        "system_prompt": DEFAULT_SYSTEM_PROMPT,
     }
     options = ClaudeAgentOptions(**_accepted_kwargs(ClaudeAgentOptions, option_values))
 

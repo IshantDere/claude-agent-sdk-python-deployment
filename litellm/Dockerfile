@@ -18,5 +18,5 @@ RUN chmod +x ./docker/entrypoint.sh
 # Expose the necessary port
 EXPOSE 4000/tcp
 
-# Override the CMD instruction with your desired command and arguments.
-CMD ["--port", "4000", "--config", "config.yaml"]
+# Bind to all interfaces so Cloud Run can reach the container.
+CMD ["--host", "0.0.0.0", "--port", "4000", "--config", "config.yaml"]
